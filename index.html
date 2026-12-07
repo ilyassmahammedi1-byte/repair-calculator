@@ -18,7 +18,7 @@ label{display:block;font-weight:700;margin:0 0 8px}input,select{width:100%;font-
 .section-title{font-size:18px;font-weight:800;margin:4px 0 12px}.empty{text-align:center;color:#7b8ba0;padding:25px 5px}.item{border:1px solid #e1eaf5;border-radius:15px;padding:13px;margin:9px 0;background:#fff}.item-top{display:flex;justify-content:space-between;gap:10px;font-weight:800}.item small{display:block;color:#718096;margin-top:5px}.item .profit{color:#0b6bff;font-weight:800}.actions{display:flex;gap:8px;margin-top:10px}.actions button{margin:0;padding:9px;font-size:13px}
 .quick{display:flex;gap:7px;overflow:auto;margin:10px 0}.quick button{white-space:nowrap;margin:0;padding:8px 12px;background:#f4f8ff;color:#0b6bff;border:1px solid #dce8f6;font-size:13px}
 .err{color:#c62828;text-align:center;margin-top:9px;font-weight:600;display:none}.hint{font-size:12px;color:#7a8da6;text-align:center;margin-top:9px}
-#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.login-card{width:min(100%,420px);background:#fff;border-radius:24px;padding:26px 22px;box-shadow:0 15px 45px #12345a18;border:1px solid #e7eef8}.login-card .logo{margin-bottom:12px}.login-title{text-align:center;font-size:22px;font-weight:900;margin:0 0 6px}.login-sub{text-align:center;color:#718096;margin:0 0 22px}.login-error{display:none;color:#c62828;text-align:center;font-weight:700;margin-top:10px}.logout{margin:0 0 12px;font-size:13px;padding:9px;background:#f7faff;color:#536b87;border:1px solid #dce8f6;border-radius:10px;cursor:pointer}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.login-card{width:min(100%,420px);background:#fff;border-radius:24px;padding:26px 22px;box-shadow:0 15px 45px #12345a18;border:1px solid #e7eef8}.login-card .logo{margin-bottom:12px}.login-title{text-align:center;font-size:22px;font-weight:900;margin:0 0 6px}.login-sub{text-align:center;color:#718096;margin:0 0 22px}.login-error{display:none;color:#c62828;text-align:center;font-weight:700;margin-top:10px}@media print{body *{visibility:hidden!important}#receiptPrint,#receiptPrint *{visibility:visible!important}#receiptPrint{position:absolute;left:0;top:0;width:80mm;padding:8mm;text-align:center;color:#000;font-family:Arial,sans-serif;background:#fff}.receipt-title{font-size:20px;font-weight:900;margin-bottom:8px}.receipt-line{font-size:14px;margin:8px 0}.receipt-price{font-size:24px;font-weight:900;margin:12px 0}.receipt-footer{font-size:12px;margin-top:18px}}.logout{margin:0 0 12px;font-size:13px;padding:9px;background:#f7faff;color:#536b87;border:1px solid #dce8f6;border-radius:10px;cursor:pointer}
 #app{display:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -64,9 +64,9 @@ label{display:block;font-weight:700;margin:0 0 8px}input,select{width:100%;font-
 <button id="addSaleOpen" class="btn">+ إضافة عملية بيع</button>
 <div id="saleForm" style="display:none;margin-top:12px;padding:14px;background:#f7faff;border:1px solid #e1ebf7;border-radius:16px">
 <label for="salePurchase">سعر الشراء (دج)</label><input id="salePurchase" type="number" inputmode="numeric" min="0" placeholder="مثال: 8000">
-<label for="salePrice" style="margin-top:12px">سعر البيع (دج)</label><input id="salePrice" type="number" inputmode="numeric" min="0" placeholder="مثال: 12500">
-<div id="saleProfitPreview" class="hint"></div><div class="row"><button id="saveSale" class="btn">إضافة إلى السجل</button><button id="cancelSale" class="btn secondary">إلغاء</button></div>
-</div><div id="historyList"></div>
+<label for="salePrice" style="margin-top:12px">سعر البيع (دج)</label><input id="salePrice" type="number" inputmode="numeric" min="0" placeholder="مثال: 12500"><label for="saleFault" style="margin-top:12px">عطل الهاتف</label><input id="saleFault" type="text" placeholder="مثال: الشاشة لا تعمل">
+<div id="saleProfitPreview" class="hint"></div><div class="row"><button id="saveSale" class="btn">إضافة إلى السجل</button><button id="printReceipt" class="btn secondary">🧾 طباعة الوصل</button></div><button id="cancelSale" class="btn danger">إلغاء</button>
+</div><div id="historyList"></div><div id="receiptPrint" style="display:none"></div>
 </section>
 
 <section id="profitView" class="view">
@@ -129,6 +129,8 @@ function calculate(){
 $("calc").addEventListener("click",calculate);$("purchase").addEventListener("keydown",e=>{if(e.key==="Enter")calculate()});
 $("addSaleOpen").addEventListener("click",()=>{$("saleForm").style.display=$("saleForm").style.display==="none"?"block":"none";if($("saleForm").style.display==="block")$("salePurchase").focus()});
 $("cancelSale").addEventListener("click",()=>{$("saleForm").style.display="none";$("salePurchase").value="";$("salePrice").value="";$("saleProfitPreview").textContent=""});
+function printReceipt(){const fault=$("saleFault").value.trim(),price=Number($("salePrice").value);if(!fault){alert("اكتب عطل الهاتف أولاً.");return}if(!Number.isFinite(price)||price<0){alert("أدخل سعر البيع أولاً.");return}const now=new Date(),date=now.toLocaleDateString("fr-FR"),box=$("receiptPrint");box.innerHTML='<div class="receipt-title">SADEEM RÉPARATION</div><div>وصل استلام هاتف</div><hr><div class="receipt-line"><b>عطل الهاتف:</b><br>'+escapeHtml(fault)+'</div><div class="receipt-price">'+money(price)+'</div><div class="receipt-line"><b>التاريخ:</b> '+date+'</div><div class="receipt-footer">شكراً لثقتكم بنا</div>';box.style.display="block";window.print();setTimeout(()=>box.style.display="none",500)}
+$("printReceipt").addEventListener("click",printReceipt);
 function previewSaleProfit(){const p=Number($("salePurchase").value),s=Number($("salePrice").value);$("saleProfitPreview").textContent=(Number.isFinite(p)&&Number.isFinite(s)&&p>=0&&s>=p)?"الفائدة: "+money(s-p):""}
 $("salePurchase").addEventListener("input",previewSaleProfit);$("salePrice").addEventListener("input",previewSaleProfit);
 $("saveSale").addEventListener("click",async()=>{
