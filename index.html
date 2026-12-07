@@ -134,6 +134,7 @@ $("calc").addEventListener("click",calculate);$("purchase").addEventListener("ke
 $("addSaleOpen").addEventListener("click",()=>{$("saleForm").style.display=$("saleForm").style.display==="none"?"block":"none";if($("saleForm").style.display==="block")$("salePurchase").focus()});
 $("cancelSale").addEventListener("click",()=>{$("saleForm").style.display="none";$("salePurchase").value="";$("salePrice").value="";$("saleProfitPreview").textContent=""});
 function printReceipt(){const fault=$("receiptFault").value.trim(),price=Number($("receiptPrice").value);if(!fault){alert("اكتب عطل الهاتف أولاً.");return}if(!Number.isFinite(price)||price<0||$("receiptPrice").value===""){alert("أدخل السعر أولاً.");return}const now=new Date(),date=now.toLocaleDateString("fr-FR"),box=$("receiptPrint");box.innerHTML='<div class="receipt-title">SADEEM RÉPARATION</div><div>وصل استلام هاتف</div><hr><div class="receipt-line"><b>عطل الهاتف:</b><br>'+escapeHtml(fault)+'</div><div class="receipt-price">'+money(price)+'</div><div class="receipt-line"><b>التاريخ:</b> '+date+'</div><div class="receipt-footer">شكراً لثقتكم بنا</div>';box.style.display="block";window.print();setTimeout(()=>box.style.display="none",500)}
+$("printReceipt").addEventListener("click",printReceipt);
 function previewSaleProfit(){const p=Number($("salePurchase").value),s=Number($("salePrice").value);$("saleProfitPreview").textContent=(Number.isFinite(p)&&Number.isFinite(s)&&p>=0&&s>=p)?"الفائدة: "+money(s-p):""}
 $("salePurchase").addEventListener("input",previewSaleProfit);$("salePrice").addEventListener("input",previewSaleProfit);
 $("saveSale").addEventListener("click",async()=>{
@@ -143,15 +144,15 @@ $("saveSale").addEventListener("click",async()=>{
 });
 document.querySelectorAll("[data-quick]").forEach(b=>b.addEventListener("click",()=>{$("purchase").value=b.dataset.quick;calculate()}));
 $("share").addEventListener("click",async()=>{if(!last.sale)return;const text="السلام عليكم، سعر الإصلاح هو "+money(last.sale);try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);alert("تم نسخ السعر لمشاركته مع الزبون")}}catch(e){}});
-document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$(b.dataset.view).classList.add("active");renderHistory();renderParts()}));
-document.addEventListener("click",e=>{const up=e.target.closest("[data-use-part]");if(up){$("purchase").value=parts[Number(up.dataset.usePart)].price;document.querySelector('[data-view="calcView"]').click()}const dp=e.target.closest("[data-delete-part]");if(dp){parts.splice(Number(dp.dataset.deletePart),1);save();renderParts()}});
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$(b.dataset.view).classList.add("active");if(b.dataset.view==="historyView"||b.dataset.view==="profitView")renderHistory()}));
+
 $("loginBtn").addEventListener("click",async()=>{
  const username=$("loginUsername").value.trim(),code=$("loginCode").value;if(!username||!code){showLogin("أدخل اسم المستخدم والكود.");return}
  const btn=$("loginBtn");btn.disabled=true;btn.textContent="جاري الدخول...";
  const email=username.toLowerCase()+"@sadeem.local";
  const {error}=await sb.auth.signInWithPassword({email,password:code});
  btn.disabled=false;btn.textContent="دخول";
- if(error)showLogin("البريد الإلكتروني أو كلمة المرور غير صحيحة.");else showApp();
+ if(error){console.error("Login error:",error);showLogin("خطأ الدخول: "+(error.message||"تحقق من اسم المستخدم والكود."));}else showApp();
 });
 ["loginUsername","loginCode"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()}));
 $("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();showLogin()});
