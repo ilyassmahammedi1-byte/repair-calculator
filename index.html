@@ -84,11 +84,29 @@ document.addEventListener("DOMContentLoaded",()=>{
 const $=id=>document.getElementById(id);
 const money=n=>Number(n).toLocaleString("fr-FR")+" دج";
 const profitFor=v=>v>=10000?6000:v>=4000?4500:v>=3000?3500:1500;
-let history=JSON.parse(localStorage.getItem("sadeem_history")||"[]");
+const SUPABASE_URL="https://hvcvnafuormbvmiuxiia.supabase.co";
+const SUPABASE_KEY="sb_publishable_zVuvxLI-UmntY_UoHU8ypA_ehloxdyE";
+const SUPABASE_HEADERS={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"};
+let history=[];
 let parts=JSON.parse(localStorage.getItem("sadeem_parts")||"[]");
 let last={purchase:0,profit:0,sale:0};
 
-function save(){localStorage.setItem("sadeem_history",JSON.stringify(history));localStorage.setItem("sadeem_parts",JSON.stringify(parts));}
+function save(){localStorage.setItem("sadeem_parts",JSON.stringify(parts));}
+async function loadHistory(){
+ try{
+  const res=await fetch(SUPABASE_URL+"/rest/v1/sales?select=*&order=created_at.desc",{headers:SUPABASE_HEADERS});
+  if(!res.ok)throw new Error("تعذر تحميل السجل");
+  const rows=await res.json();
+  history=rows.map(x=>({id:x.id,purchase:Number(x.purchase_price),sale:Number(x.sale_price),profit:Number(x.profit),date:x.sale_date,time:String(x.sale_time).slice(0,5)}));
+  renderHistory();
+ }catch(e){
+  $("historyList").innerHTML='<div class="empty">تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت.</div>';
+ }
+}
+async function addRemoteSale(p,s,date,time){
+ const res=await fetch(SUPABASE_URL+"/rest/v1/sales",{method:"POST",headers:{...SUPABASE_HEADERS,Prefer:"return=representation"},body:JSON.stringify({purchase_price:p,sale_price:s,profit:s-p,sale_date:date,sale_time:time+":00"})});
+ if(!res.ok)throw new Error("تعذر حفظ العملية");
+}
 function renderHistory(){
  const list=$("historyList");
  $("allCount").textContent=history.length;
@@ -119,7 +137,6 @@ function calculate(){
  if(!Number.isFinite(v)||v<0||$("purchase").value===""){$("error").style.display="block";$("result").style.display="none";return}
  $("error").style.display="none";const p=profitFor(v),sale=v+p;
  last={purchase:v,profit:p,sale:sale};$("price").textContent=money(sale);$("profitShown").textContent="الربح: "+money(p);$("result").style.display="block";
- const now=new Date(),date=now.toLocaleDateString("en-CA"),time=now.toLocaleTimeString("ar-DZ",{hour:"2-digit",minute:"2-digit"});
  /* الحساب لا يضيف العملية إلى السجل؛ الإضافة تتم يدويًا من زر "إضافة عملية بيع". */
 }
 $("calc").addEventListener("click",calculate);
@@ -142,9 +159,14 @@ $("salePrice").addEventListener("input",previewSaleProfit);
 $("saveSale").addEventListener("click",()=>{
  const p=Number($("salePurchase").value),s=Number($("salePrice").value);
  if(!Number.isFinite(p)||!Number.isFinite(s)||p<0||s<0||s<p){alert("تأكد من أن الأسعار صحيحة وأن سعر البيع أكبر أو يساوي سعر الشراء.");return}
- const now=new Date(),date=now.toLocaleDateString("en-CA"),time=now.toLocaleTimeString("ar-DZ",{hour:"2-digit",minute:"2-digit"});
- history.push({purchase:p,profit:s-p,sale:s,date,time,name:"بيع"});
- save();renderHistory();$("saleForm").style.display="none";$("salePurchase").value="";$("salePrice").value="";$("saleProfitPreview").textContent="";
+ const now=new Date(),date=now.toISOString().slice(0,10),time=now.toLocaleTimeString("ar-DZ",{hour:"2-digit",minute:"2-digit"});
+ const btn=$("saveSale");btn.disabled=true;btn.textContent="جاري الحفظ...";
+ try{
+  await addRemoteSale(p,s,date,time);
+  await loadHistory();
+  $("saleForm").style.display="none";$("salePurchase").value="";$("salePrice").value="";$("saleProfitPreview").textContent="";
+ }catch(e){alert("لم يتم حفظ العملية. تحقق من الإنترنت.");}
+ finally{btn.disabled=false;btn.textContent="إضافة إلى السجل";}
 });
 document.querySelectorAll("[data-quick]").forEach(b=>b.addEventListener("click",()=>{$("purchase").value=b.dataset.quick;calculate()}));
 $("share").addEventListener("click",async()=>{
@@ -166,7 +188,7 @@ document.addEventListener("click",e=>{
   const up=e.target.closest("[data-use-part]");if(up){$("purchase").value=parts[Number(up.dataset.usePart)].price;document.querySelector('[data-view="calcView"]').click();}
  const dp=e.target.closest("[data-delete-part]");if(dp){parts.splice(Number(dp.dataset.deletePart),1);save();renderParts();}
 });
-renderHistory();renderParts();
+renderHistory();renderParts();loadHistory();
 });
 </script>
 </body></html>
