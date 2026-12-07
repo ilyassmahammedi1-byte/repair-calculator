@@ -133,7 +133,7 @@ function previewSaleProfit(){const p=Number($("salePurchase").value),s=Number($(
 $("salePurchase").addEventListener("input",previewSaleProfit);$("salePrice").addEventListener("input",previewSaleProfit);
 $("saveSale").addEventListener("click",async()=>{
  const p=Number($("salePurchase").value),s=Number($("salePrice").value);if(!Number.isFinite(p)||!Number.isFinite(s)||p<0||s<0||s<p){alert("تأكد من أن الأسعار صحيحة وأن سعر البيع أكبر أو يساوي سعر الشراء.");return}
- const now=new Date(),date=now.toISOString().slice(0,10),time=now.toLocaleTimeString("ar-DZ",{hour:"2-digit",minute:"2-digit"}),btn=$("saveSale");btn.disabled=true;btn.textContent="جاري الحفظ...";
+ const now=new Date(),date=now.toISOString().slice(0,10),time=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0"),btn=$("saveSale");btn.disabled=true;btn.textContent="جاري الحفظ...";
  try{await addRemoteSale(p,s,date,time);await loadHistory();$("saleForm").style.display="none";$("salePurchase").value="";$("salePrice").value="";$("saleProfitPreview").textContent=""}catch(e){alert("لم يتم حفظ العملية. تحقق من الصلاحيات والإنترنت.")}finally{btn.disabled=false;btn.textContent="إضافة إلى السجل"}
 });
 document.querySelectorAll("[data-quick]").forEach(b=>b.addEventListener("click",()=>{$("purchase").value=b.dataset.quick;calculate()}));
