@@ -4,32 +4,132 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b6bff">
-<title>حاسبة الريباراسيون</title>
+<title>Sadeem Réparation</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff;color:#10233f;min-height:100vh;display:flex;justify-content:center}
-.wrap{width:min(100%,520px);padding:18px 16px 30px}.logo{display:block;width:100px;height:100px;object-fit:contain;margin:0 auto 8px;opacity:.36}.card{background:#fff;border-radius:24px;padding:24px;box-shadow:0 12px 35px #12345a18;border:1px solid #e7eef8}
-.sub{text-align:center;color:#6b7b90;margin:0 0 24px}
-label{display:block;font-weight:700;margin-bottom:8px}input{width:100%;font-size:24px;padding:15px;border:2px solid #dce5f0;border-radius:14px;outline:none;text-align:center}input:focus{border-color:#0b6bff}
-button{width:100%;margin-top:14px;border:0;border-radius:14px;padding:16px;font-size:19px;font-weight:800;background:#0b6bff;color:white;cursor:pointer}button:active{transform:scale(.99)}
-.result{margin-top:18px;background:#eef6ff;border-radius:18px;padding:18px;text-align:center;display:none}.result small{color:#64748b}.price{font-size:36px;font-weight:900;color:#0b6bff;margin-top:4px}
-.rules{margin-top:20px;background:#f8fafc;border-radius:16px;padding:16px}.rules h2{font-size:17px;margin:0 0 10px}.rules div{padding:7px 0;border-bottom:1px solid #e7edf4}.rules div:last-child{border:0}
-.err{color:#c62828;text-align:center;margin-top:10px;font-weight:600;display:none}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;background:#fff;color:#10233f;min-height:100vh}
+.wrap{width:min(100%,560px);margin:auto;padding:14px 14px 32px}.logo{display:block;width:92px;height:92px;object-fit:contain;margin:0 auto 8px;opacity:.36}
+.card{background:#fff;border-radius:22px;padding:20px;box-shadow:0 12px 35px #12345a18;border:1px solid #e7eef8}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:8px 0 14px}.nav button{margin:0;padding:11px 5px;font-size:13px;background:#f3f7fd;color:#35506f;border:1px solid #dce8f6}.nav button.active{background:#0b6bff;color:#fff;border-color:#0b6bff}
+.view{display:none}.view.active{display:block}.sub{text-align:center;color:#6b7b90;margin:0 0 20px}
+label{display:block;font-weight:700;margin:0 0 8px}input,select{width:100%;font-size:20px;padding:14px;border:2px solid #dce5f0;border-radius:14px;outline:none;text-align:center;background:#fff}input:focus,select:focus{border-color:#0b6bff}
+.btn{width:100%;margin-top:12px;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:800;background:#0b6bff;color:#fff;cursor:pointer}.btn.secondary{background:#eef6ff;color:#0b6bff}.btn.danger{background:#fff0f0;color:#c62828}.btn:active{transform:scale(.99)}
+.result{margin-top:16px;background:#eef6ff;border-radius:17px;padding:16px;text-align:center;display:none}.result small{color:#64748b}.price{font-size:34px;font-weight:900;color:#0b6bff;margin-top:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.stat{background:#f7faff;border:1px solid #e1ebf7;border-radius:15px;padding:14px;text-align:center}.stat b{display:block;font-size:23px;color:#0b6bff;margin-top:4px}
+.section-title{font-size:18px;font-weight:800;margin:4px 0 12px}.empty{text-align:center;color:#7b8ba0;padding:25px 5px}.item{border:1px solid #e1eaf5;border-radius:15px;padding:13px;margin:9px 0;background:#fff}.item-top{display:flex;justify-content:space-between;gap:10px;font-weight:800}.item small{display:block;color:#718096;margin-top:5px}.item .profit{color:#0b6bff;font-weight:800}.actions{display:flex;gap:8px;margin-top:10px}.actions button{margin:0;padding:9px;font-size:13px}
+.quick{display:flex;gap:7px;overflow:auto;margin:10px 0}.quick button{white-space:nowrap;margin:0;padding:8px 12px;background:#f4f8ff;color:#0b6bff;border:1px solid #dce8f6;font-size:13px}
+.err{color:#c62828;text-align:center;margin-top:9px;font-weight:600;display:none}.hint{font-size:12px;color:#7a8da6;text-align:center;margin-top:9px}
 </style>
 </head>
 <body>
-<div class="wrap"><img class="logo" src="logo.svg" alt="Sadeem"><div class="card">
-<p class="sub">أدخل سعر شراء القطعة واحسب سعر الزبون</p>
+<div class="wrap">
+<img class="logo" src="logo.svg" alt="Sadeem">
+<div class="nav">
+<button class="active" data-view="calcView">الحاسبة</button>
+<button data-view="historyView">السجل</button>
+<button data-view="profitView">الأرباح</button>
+<button data-view="partsView">أسعار القطع</button>
+</div>
+<div class="card">
+
+<section id="calcView" class="view active">
+<p class="sub">احسب سعر الزبون واحفظ العملية في السجل</p>
 <label for="purchase">سعر شراء القطعة (دج)</label>
 <input id="purchase" type="number" inputmode="numeric" min="0" placeholder="مثال: 4500">
-<button id="calc">احسب السعر</button>
+<div class="quick">
+<button data-quick="3000">3000</button><button data-quick="4000">4000</button><button data-quick="5000">5000</button><button data-quick="10000">10000</button><button data-quick="20000">20000</button>
+</div>
+<button id="calc" class="btn">احسب السعر</button>
 <div id="error" class="err">أدخل سعرًا صحيحًا.</div>
-<div id="result" class="result"><small>سعر الزبون</small><div id="price" class="price">0 دج</div></div>
+<div id="result" class="result"><small>سعر الزبون</small><div id="price" class="price">0 دج</div>
+<div id="profitShown" class="hint"></div>
+<button id="share" class="btn secondary">مشاركة السعر مع الزبون</button>
+</div>
+</section>
+
+<section id="historyView" class="view">
+<div class="section-title">سجل الإصلاحات</div>
+<div class="stats"><div class="stat">عمليات اليوم<b id="todayCount">0</b></div><div class="stat">ربح اليوم<b id="todayProfit">0 دج</b></div></div>
+<div id="historyList"></div>
+<button id="clearHistory" class="btn danger">مسح السجل</button>
+</section>
+
+<section id="profitView" class="view">
+<div class="section-title">حساب الأرباح اليومية</div>
+<div class="stats"><div class="stat">عدد العمليات<b id="allCount">0</b></div><div class="stat">إجمالي المبيعات<b id="allSales">0 دج</b></div></div>
+<div class="result" style="display:block;margin-top:0"><small>إجمالي الربح المسجل</small><div id="allProfit" class="price">0 دج</div></div>
+<p class="hint">الأرباح محسوبة من العمليات التي تحفظها في السجل.</p>
+</section>
+
+<section id="partsView" class="view">
+<div class="section-title">أسعار القطع</div>
+<label for="partName">اسم القطعة</label><input id="partName" placeholder="مثال: شاشة iPhone 11">
+<label for="partPrice" style="margin-top:12px">سعر الشراء (دج)</label><input id="partPrice" type="number" inputmode="numeric" placeholder="مثال: 8000">
+<button id="addPart" class="btn">إضافة القطعة</button>
+<div id="partsList" style="margin-top:14px"></div>
+</section>
+
 </div></div>
 <script>
 document.addEventListener("DOMContentLoaded",()=>{
- const input=document.getElementById("purchase"),btn=document.getElementById("calc"),result=document.getElementById("result"),price=document.getElementById("price"),error=document.getElementById("error");
- function calculate(){const v=Number(input.value);if(!Number.isFinite(v)||v<0||input.value===""){error.style.display="block";result.style.display="none";return}error.style.display="none";let profit=v>=10000?6000:v>=4000?4500:v>=3000?3500:1500;price.textContent=(v+profit).toLocaleString("fr-FR")+" دج";result.style.display="block"}
- btn.addEventListener("click",calculate);input.addEventListener("keydown",e=>{if(e.key==="Enter")calculate()});
+const $=id=>document.getElementById(id);
+const money=n=>Number(n).toLocaleString("fr-FR")+" دج";
+const profitFor=v=>v>=10000?6000:v>=4000?4500:v>=3000?3500:1500;
+let history=JSON.parse(localStorage.getItem("sadeem_history")||"[]");
+let parts=JSON.parse(localStorage.getItem("sadeem_parts")||"[]");
+let last={purchase:0,profit:0,sale:0};
+
+function save(){localStorage.setItem("sadeem_history",JSON.stringify(history));localStorage.setItem("sadeem_parts",JSON.stringify(parts));}
+function renderHistory(){
+ const list=$("historyList"), today=new Date().toLocaleDateString("en-CA");
+ const todayItems=history.filter(x=>x.date===today);
+ $("todayCount").textContent=todayItems.length;
+ $("todayProfit").textContent=money(todayItems.reduce((s,x)=>s+x.profit,0));
+ $("allCount").textContent=history.length;
+ $("allSales").textContent=money(history.reduce((s,x)=>s+x.sale,0));
+ $("allProfit").textContent=money(history.reduce((s,x)=>s+x.profit,0));
+ if(!history.length){list.innerHTML='<div class="empty">لا توجد عمليات محفوظة بعد.</div>';return}
+ list.innerHTML=history.slice().reverse().map((x,i)=>'<div class="item"><div class="item-top"><span>'+escapeHtml(x.name||"إصلاح")+'</span><span>'+money(x.sale)+'</span></div><small>شراء: '+money(x.purchase)+' • الربح: <span class="profit">'+money(x.profit)+'</span><br>'+x.date+' '+x.time+'</small><div class="actions"><button class="btn secondary" data-repeat="'+(history.length-1-i)+'">إعادة الحساب</button><button class="btn danger" data-delete="'+(history.length-1-i)+'">حذف</button></div></div>').join("");
+}
+function renderParts(){
+ const list=$("partsList");
+ if(!parts.length){list.innerHTML='<div class="empty">أضف أسعار القطع التي تستعملها كثيرًا.</div>';return}
+ list.innerHTML=parts.map((p,i)=>'<div class="item"><div class="item-top"><span>'+escapeHtml(p.name)+'</span><span>'+money(p.price)+'</span></div><div class="actions"><button class="btn secondary" data-use-part="'+i+'">استخدام في الحاسبة</button><button class="btn danger" data-delete-part="'+i+'">حذف</button></div></div>').join("");
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
+function calculate(){
+ const v=Number($("purchase").value);
+ if(!Number.isFinite(v)||v<0||$("purchase").value===""){$("error").style.display="block";$("result").style.display="none";return}
+ $("error").style.display="none";const p=profitFor(v),sale=v+p;
+ last={purchase:v,profit:p,sale:sale};$("price").textContent=money(sale);$("profitShown").textContent="الربح: "+money(p);$("result").style.display="block";
+ const now=new Date(),date=now.toLocaleDateString("en-CA"),time=now.toLocaleTimeString("ar-DZ",{hour:"2-digit",minute:"2-digit"});
+ history.push({purchase:v,profit:p,sale:sale,date,time,name:"إصلاح"});
+ save();renderHistory();
+}
+$("calc").addEventListener("click",calculate);
+$("purchase").addEventListener("keydown",e=>{if(e.key==="Enter")calculate()});
+document.querySelectorAll("[data-quick]").forEach(b=>b.addEventListener("click",()=>{$("purchase").value=b.dataset.quick;calculate()}));
+$("share").addEventListener("click",async()=>{
+ if(!last.sale)return;
+ const text="السلام عليكم، سعر الإصلاح هو "+money(last.sale);
+ try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);alert("تم نسخ السعر لمشاركته مع الزبون");}}catch(e){}
+});
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+ document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$(b.dataset.view).classList.add("active");renderHistory();renderParts();
+}));
+$("clearHistory").addEventListener("click",()=>{if(confirm("هل تريد مسح سجل الإصلاحات؟")){history=[];save();renderHistory();}});
+$("addPart").addEventListener("click",()=>{
+ const name=$("partName").value.trim(),price=Number($("partPrice").value);
+ if(!name||!Number.isFinite(price)||price<0)return;
+ parts.push({name,price});$("partName").value="";$("partPrice").value="";save();renderParts();
+});
+document.addEventListener("click",e=>{
+ const rep=e.target.closest("[data-repeat]");if(rep){const x=history[Number(rep.dataset.repeat)];$("purchase").value=x.purchase;document.querySelector('[data-view="calcView"]').click();calculate();}
+ const del=e.target.closest("[data-delete]");if(del){history.splice(Number(del.dataset.delete),1);save();renderHistory();}
+ const up=e.target.closest("[data-use-part]");if(up){$("purchase").value=parts[Number(up.dataset.usePart)].price;document.querySelector('[data-view="calcView"]').click();}
+ const dp=e.target.closest("[data-delete-part]");if(dp){parts.splice(Number(dp.dataset.deletePart),1);save();renderParts();}
+});
+renderHistory();renderParts();
 });
 </script>
 </body></html>
