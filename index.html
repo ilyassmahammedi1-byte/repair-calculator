@@ -61,14 +61,13 @@ label{display:block;font-weight:700;margin:0 0 8px}input,select{width:100%;font-
 </div>
 </div>
 <div id="historyList"></div>
-<button id="clearHistory" class="btn danger">مسح السجل</button>
 </section>
 
 <section id="profitView" class="view">
-<div class="section-title">الأرباح المسجلة</div>
+<div class="section-title">إجمالي الأرباح المسجلة</div>
 <div class="stats"><div class="stat">عدد العمليات<b id="allCount">0</b></div><div class="stat">إجمالي المبيعات<b id="allSales">0 دج</b></div></div>
 <div class="result" style="display:block;margin-top:0"><small>إجمالي الربح المسجل</small><div id="allProfit" class="price">0 دج</div></div>
-<p class="hint">تُحسب الأرباح فقط من عمليات البيع التي تضيفها يدويًا إلى السجل.</p>
+<p class="hint">كل عملية بيع تضيفها تُحفظ في السجل حسب يومها.</p>
 </section>
 
 <section id="partsView" class="view">
@@ -91,12 +90,23 @@ let last={purchase:0,profit:0,sale:0};
 
 function save(){localStorage.setItem("sadeem_history",JSON.stringify(history));localStorage.setItem("sadeem_parts",JSON.stringify(parts));}
 function renderHistory(){
- const list=$("historyList"), today=new Date().toLocaleDateString("en-CA");
+ const list=$("historyList");
  $("allCount").textContent=history.length;
  $("allSales").textContent=money(history.reduce((s,x)=>s+x.sale,0));
  $("allProfit").textContent=money(history.reduce((s,x)=>s+x.profit,0));
- if(!history.length){list.innerHTML='<div class="empty">لا توجد عمليات محفوظة بعد.</div>';return}
- list.innerHTML=history.slice().reverse().map((x,i)=>'<div class="item"><div class="item-top"><span>'+escapeHtml(x.name||"إصلاح")+'</span><span>'+money(x.sale)+'</span></div><small>شراء: '+money(x.purchase)+' • الربح: <span class="profit">'+money(x.profit)+'</span><br>'+x.date+' '+x.time+'</small><div class="actions"><button class="btn secondary" data-repeat="'+(history.length-1-i)+'">إعادة الحساب</button><button class="btn danger" data-delete="'+(history.length-1-i)+'">حذف</button></div></div>').join("");
+ if(!history.length){list.innerHTML='<div class="empty">لا توجد عمليات بيع محفوظة بعد.</div>';return}
+ const groups={};
+ history.forEach((x,i)=>{(groups[x.date]||(groups[x.date]=[])).push({...x,index:i})});
+ const dates=Object.keys(groups).sort((a,b)=>b.localeCompare(a));
+ list.innerHTML=dates.map(date=>{
+   const dayItems=groups[date];
+   const dayProfit=dayItems.reduce((s,x)=>s+x.profit,0);
+   const daySales=dayItems.reduce((s,x)=>s+x.sale,0);
+   const title=date===new Date().toLocaleDateString("en-CA")?"اليوم":date;
+   return '<div style="margin-top:18px"><div class="section-title" style="display:flex;justify-content:space-between;align-items:center"><span>'+title+'</span><small style="font-size:12px;color:#718096">'+dayItems.length+' عملية • ربح '+money(dayProfit)+'</small></div>'+
+   dayItems.slice().reverse().map(x=>'<div class="item"><div class="item-top"><span>عملية بيع</span><span>'+money(x.sale)+'</span></div><small>شراء: '+money(x.purchase)+' • الفائدة: <span class="profit">'+money(x.profit)+'</span><br>'+x.time+'</small></div>').join('')+
+   '<div class="hint" style="text-align:right;margin-top:6px">إجمالي مبيعات اليوم: '+money(daySales)+'</div></div>';
+ }).join("");
 }
 function renderParts(){
  const list=$("partsList");
@@ -146,7 +156,6 @@ document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",(
  document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");
  document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$(b.dataset.view).classList.add("active");renderHistory();renderParts();
 }));
-$("clearHistory").addEventListener("click",()=>{if(confirm("هل تريد مسح سجل الإصلاحات؟")){history=[];save();renderHistory();}});
 $("addPart").addEventListener("click",()=>{
  const name=$("partName").value.trim(),price=Number($("partPrice").value);
  if(!name||!Number.isFinite(price)||price<0)return;
@@ -154,8 +163,7 @@ $("addPart").addEventListener("click",()=>{
 });
 document.addEventListener("click",e=>{
  const rep=e.target.closest("[data-repeat]");if(rep){const x=history[Number(rep.dataset.repeat)];$("purchase").value=x.purchase;document.querySelector('[data-view="calcView"]').click();calculate();}
- const del=e.target.closest("[data-delete]");if(del){history.splice(Number(del.dataset.delete),1);save();renderHistory();}
- const up=e.target.closest("[data-use-part]");if(up){$("purchase").value=parts[Number(up.dataset.usePart)].price;document.querySelector('[data-view="calcView"]').click();}
+  const up=e.target.closest("[data-use-part]");if(up){$("purchase").value=parts[Number(up.dataset.usePart)].price;document.querySelector('[data-view="calcView"]').click();}
  const dp=e.target.closest("[data-delete-part]");if(dp){parts.splice(Number(dp.dataset.deletePart),1);save();renderParts();}
 });
 renderHistory();renderParts();
