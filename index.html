@@ -144,7 +144,6 @@ $("saveSale").addEventListener("click",async()=>{
 document.querySelectorAll("[data-quick]").forEach(b=>b.addEventListener("click",()=>{$("purchase").value=b.dataset.quick;calculate()}));
 $("share").addEventListener("click",async()=>{if(!last.sale)return;const text="السلام عليكم، سعر الإصلاح هو "+money(last.sale);try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);alert("تم نسخ السعر لمشاركته مع الزبون")}}catch(e){}});
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$(b.dataset.view).classList.add("active");renderHistory();renderParts()}));
-$("addPart").addEventListener("click",()=>{const name=$("partName").value.trim(),price=Number($("partPrice").value);if(!name||!Number.isFinite(price)||price<0)return;parts.push({name,price});$("partName").value="";$("partPrice").value="";save();renderParts()});
 document.addEventListener("click",e=>{const up=e.target.closest("[data-use-part]");if(up){$("purchase").value=parts[Number(up.dataset.usePart)].price;document.querySelector('[data-view="calcView"]').click()}const dp=e.target.closest("[data-delete-part]");if(dp){parts.splice(Number(dp.dataset.deletePart),1);save();renderParts()}});
 $("loginBtn").addEventListener("click",async()=>{
  const username=$("loginUsername").value.trim(),code=$("loginCode").value;if(!username||!code){showLogin("أدخل اسم المستخدم والكود.");return}
@@ -157,7 +156,6 @@ $("loginBtn").addEventListener("click",async()=>{
 ["loginUsername","loginCode"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()}));
 $("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();showLogin()});
 sb.auth.onAuthStateChange((event,session)=>{if(session)showApp();else showLogin()});
-renderParts();
 });
 </script>
 </body>
