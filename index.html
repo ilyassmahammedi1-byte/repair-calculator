@@ -28,7 +28,7 @@ button{width:100%;margin-top:14px;border:0;border-radius:14px;padding:16px;font-
 <script>
 document.addEventListener("DOMContentLoaded",()=>{
  const input=document.getElementById("purchase"),btn=document.getElementById("calc"),result=document.getElementById("result"),price=document.getElementById("price"),error=document.getElementById("error");
- function calculate(){const v=Number(input.value);if(!Number.isFinite(v)||v<0||input.value===""){error.style.display="block";result.style.display="none";return}error.style.display="none";let profit=v>=10000?6000:v>=400?300:v<3000?1500:v<=6000?2500:4000;price.textContent=(v+profit).toLocaleString("fr-FR")+" دج";result.style.display="block"}
+ function calculate(){const v=Number(input.value);if(!Number.isFinite(v)||v<0||input.value===""){error.style.display="block";result.style.display="none";return}error.style.display="none";let profit=v>=10000?6000:v>=4000?3000:v<3000?1500:v<=6000?2500:4000;price.textContent=(v+profit).toLocaleString("fr-FR")+" دج";result.style.display="block"}
  btn.addEventListener("click",calculate);input.addEventListener("keydown",e=>{if(e.key==="Enter")calculate()});
 });
 </script>
