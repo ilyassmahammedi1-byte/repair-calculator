@@ -46,7 +46,7 @@ label{display:block;font-weight:700;margin:0 0 8px}input,select{width:100%;font-
 <button class="active" data-view="calcView">الحاسبة</button>
 <button data-view="historyView">السجل</button>
 <button data-view="profitView">الأرباح</button>
-<button data-view="partsView">أسعار القطع</button>
+<button data-view="receiptView">الوصل</button>
 </div>
 <div class="card">
 <section id="calcView" class="view active">
@@ -65,7 +65,7 @@ label{display:block;font-weight:700;margin:0 0 8px}input,select{width:100%;font-
 <div id="saleForm" style="display:none;margin-top:12px;padding:14px;background:#f7faff;border:1px solid #e1ebf7;border-radius:16px">
 <label for="salePurchase">سعر الشراء (دج)</label><input id="salePurchase" type="number" inputmode="numeric" min="0" placeholder="مثال: 8000">
 <label for="salePrice" style="margin-top:12px">سعر البيع (دج)</label><input id="salePrice" type="number" inputmode="numeric" min="0" placeholder="مثال: 12500"><label for="saleFault" style="margin-top:12px">عطل الهاتف</label><input id="saleFault" type="text" placeholder="مثال: الشاشة لا تعمل">
-<div id="saleProfitPreview" class="hint"></div><div class="row"><button id="saveSale" class="btn">إضافة إلى السجل</button><button id="printReceipt" class="btn secondary">🧾 طباعة الوصل</button></div><button id="cancelSale" class="btn danger">إلغاء</button>
+<div id="saleProfitPreview" class="hint"></div><div class="row"><button id="saveSale" class="btn">إضافة إلى السجل</button></div><button id="cancelSale" class="btn danger">إلغاء</button>
 </div><div id="historyList"></div><div id="receiptPrint" style="display:none"></div>
 </section>
 
@@ -76,11 +76,15 @@ label{display:block;font-weight:700;margin:0 0 8px}input,select{width:100%;font-
 <p class="hint">كل عملية بيع تضيفها تُحفظ في السجل حسب يومها.</p>
 </section>
 
-<section id="partsView" class="view">
-<div class="section-title">أسعار القطع</div>
-<label for="partName">اسم القطعة</label><input id="partName" placeholder="مثال: شاشة iPhone 11">
-<label for="partPrice" style="margin-top:12px">سعر الشراء (دج)</label><input id="partPrice" type="number" inputmode="numeric" placeholder="مثال: 8000">
-<button id="addPart" class="btn">إضافة القطعة</button><div id="partsList" style="margin-top:14px"></div>
+<section id="receiptView" class="view">
+<div class="section-title">وصل الزبون</div>
+<p class="sub">أدخل عطل الهاتف والسعر ثم اطبع الوصل</p>
+<label for="receiptFault">عطل الهاتف</label>
+<input id="receiptFault" type="text" placeholder="مثال: الشاشة لا تعمل">
+<label for="receiptPrice" style="margin-top:12px">السعر (دج)</label>
+<input id="receiptPrice" type="number" inputmode="numeric" min="0" placeholder="مثال: 12500">
+<button id="printReceipt" class="btn">🧾 طباعة الوصل</button>
+<div class="hint">الوصـل يحتوي على عطل الهاتف، السعر، وتاريخ اليوم.</div>
 </section>
 </div></div>
 </div>
@@ -129,7 +133,7 @@ function calculate(){
 $("calc").addEventListener("click",calculate);$("purchase").addEventListener("keydown",e=>{if(e.key==="Enter")calculate()});
 $("addSaleOpen").addEventListener("click",()=>{$("saleForm").style.display=$("saleForm").style.display==="none"?"block":"none";if($("saleForm").style.display==="block")$("salePurchase").focus()});
 $("cancelSale").addEventListener("click",()=>{$("saleForm").style.display="none";$("salePurchase").value="";$("salePrice").value="";$("saleProfitPreview").textContent=""});
-function printReceipt(){const fault=$("saleFault").value.trim(),price=Number($("salePrice").value);if(!fault){alert("اكتب عطل الهاتف أولاً.");return}if(!Number.isFinite(price)||price<0){alert("أدخل سعر البيع أولاً.");return}const now=new Date(),date=now.toLocaleDateString("fr-FR"),box=$("receiptPrint");box.innerHTML='<div class="receipt-title">SADEEM RÉPARATION</div><div>وصل استلام هاتف</div><hr><div class="receipt-line"><b>عطل الهاتف:</b><br>'+escapeHtml(fault)+'</div><div class="receipt-price">'+money(price)+'</div><div class="receipt-line"><b>التاريخ:</b> '+date+'</div><div class="receipt-footer">شكراً لثقتكم بنا</div>';box.style.display="block";window.print();setTimeout(()=>box.style.display="none",500)}
+function printReceipt(){const fault=$("receiptFault").value.trim(),price=Number($("receiptPrice").value);if(!fault){alert("اكتب عطل الهاتف أولاً.");return}if(!Number.isFinite(price)||price<0||$("receiptPrice").value===""){alert("أدخل السعر أولاً.");return}const now=new Date(),date=now.toLocaleDateString("fr-FR"),box=$("receiptPrint");box.innerHTML='<div class="receipt-title">SADEEM RÉPARATION</div><div>وصل استلام هاتف</div><hr><div class="receipt-line"><b>عطل الهاتف:</b><br>'+escapeHtml(fault)+'</div><div class="receipt-price">'+money(price)+'</div><div class="receipt-line"><b>التاريخ:</b> '+date+'</div><div class="receipt-footer">شكراً لثقتكم بنا</div>';box.style.display="block";window.print();setTimeout(()=>box.style.display="none",500)}
 $("printReceipt").addEventListener("click",printReceipt);
 function previewSaleProfit(){const p=Number($("salePurchase").value),s=Number($("salePrice").value);$("saleProfitPreview").textContent=(Number.isFinite(p)&&Number.isFinite(s)&&p>=0&&s>=p)?"الفائدة: "+money(s-p):""}
 $("salePurchase").addEventListener("input",previewSaleProfit);$("salePrice").addEventListener("input",previewSaleProfit);
