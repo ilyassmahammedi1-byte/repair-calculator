@@ -18,11 +18,30 @@ label{display:block;font-weight:700;margin:0 0 8px}input,select{width:100%;font-
 .section-title{font-size:18px;font-weight:800;margin:4px 0 12px}.empty{text-align:center;color:#7b8ba0;padding:25px 5px}.item{border:1px solid #e1eaf5;border-radius:15px;padding:13px;margin:9px 0;background:#fff}.item-top{display:flex;justify-content:space-between;gap:10px;font-weight:800}.item small{display:block;color:#718096;margin-top:5px}.item .profit{color:#0b6bff;font-weight:800}.actions{display:flex;gap:8px;margin-top:10px}.actions button{margin:0;padding:9px;font-size:13px}
 .quick{display:flex;gap:7px;overflow:auto;margin:10px 0}.quick button{white-space:nowrap;margin:0;padding:8px 12px;background:#f4f8ff;color:#0b6bff;border:1px solid #dce8f6;font-size:13px}
 .err{color:#c62828;text-align:center;margin-top:9px;font-weight:600;display:none}.hint{font-size:12px;color:#7a8da6;text-align:center;margin-top:9px}
+#loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}.login-card{width:min(100%,420px);background:#fff;border-radius:24px;padding:26px 22px;box-shadow:0 15px 45px #12345a18;border:1px solid #e7eef8}.login-card .logo{margin-bottom:12px}.login-title{text-align:center;font-size:22px;font-weight:900;margin:0 0 6px}.login-sub{text-align:center;color:#718096;margin:0 0 22px}.login-error{display:none;color:#c62828;text-align:center;font-weight:700;margin-top:10px}.logout{margin:0 0 12px;font-size:13px;padding:9px;background:#f7faff;color:#536b87;border:1px solid #dce8f6;border-radius:10px;cursor:pointer}
+#app{display:none}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+<div id="loginScreen">
+  <div class="login-card">
+    <img class="logo" src="logo.svg" alt="Sadeem">
+    <h1 class="login-title">تسجيل الدخول</h1>
+    <p class="login-sub">Sadeem Réparation</p>
+    <label for="loginEmail">البريد الإلكتروني</label>
+    <input id="loginEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
+    <label for="loginPassword" style="margin-top:12px">كلمة المرور</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+    <button id="loginBtn" class="btn">دخول</button>
+    <div id="loginError" class="login-error"></div>
+  </div>
+</div>
+
+<div id="app">
 <div class="wrap">
 <img class="logo" src="logo.svg" alt="Sadeem">
+<button id="logoutBtn" class="logout">تسجيل الخروج</button>
 <div class="nav">
 <button class="active" data-view="calcView">الحاسبة</button>
 <button data-view="historyView">السجل</button>
@@ -30,37 +49,24 @@ label{display:block;font-weight:700;margin:0 0 8px}input,select{width:100%;font-
 <button data-view="partsView">أسعار القطع</button>
 </div>
 <div class="card">
-
 <section id="calcView" class="view active">
 <p class="sub">احسب سعر الزبون واحفظ العملية في السجل</p>
 <label for="purchase">سعر شراء القطعة (دج)</label>
 <input id="purchase" type="number" inputmode="numeric" min="0" placeholder="مثال: 4500">
-<div class="quick">
-<button data-quick="3000">3000</button><button data-quick="4000">4000</button><button data-quick="5000">5000</button><button data-quick="10000">10000</button><button data-quick="20000">20000</button>
-</div>
+<div class="quick"><button data-quick="3000">3000</button><button data-quick="4000">4000</button><button data-quick="5000">5000</button><button data-quick="10000">10000</button><button data-quick="20000">20000</button></div>
 <button id="calc" class="btn">احسب السعر</button>
 <div id="error" class="err">أدخل سعرًا صحيحًا.</div>
-<div id="result" class="result"><small>سعر الزبون</small><div id="price" class="price">0 دج</div>
-<div id="profitShown" class="hint"></div>
-<button id="share" class="btn secondary">مشاركة السعر مع الزبون</button>
-</div>
+<div id="result" class="result"><small>سعر الزبون</small><div id="price" class="price">0 دج</div><div id="profitShown" class="hint"></div><button id="share" class="btn secondary">مشاركة السعر مع الزبون</button></div>
 </section>
 
 <section id="historyView" class="view">
 <div class="section-title">سجل الإصلاحات</div>
 <button id="addSaleOpen" class="btn">+ إضافة عملية بيع</button>
 <div id="saleForm" style="display:none;margin-top:12px;padding:14px;background:#f7faff;border:1px solid #e1ebf7;border-radius:16px">
-<label for="salePurchase">سعر الشراء (دج)</label>
-<input id="salePurchase" type="number" inputmode="numeric" min="0" placeholder="مثال: 8000">
-<label for="salePrice" style="margin-top:12px">سعر البيع (دج)</label>
-<input id="salePrice" type="number" inputmode="numeric" min="0" placeholder="مثال: 12500">
-<div id="saleProfitPreview" class="hint"></div>
-<div class="row">
-<button id="saveSale" class="btn">إضافة إلى السجل</button>
-<button id="cancelSale" class="btn secondary">إلغاء</button>
-</div>
-</div>
-<div id="historyList"></div>
+<label for="salePurchase">سعر الشراء (دج)</label><input id="salePurchase" type="number" inputmode="numeric" min="0" placeholder="مثال: 8000">
+<label for="salePrice" style="margin-top:12px">سعر البيع (دج)</label><input id="salePrice" type="number" inputmode="numeric" min="0" placeholder="مثال: 12500">
+<div id="saleProfitPreview" class="hint"></div><div class="row"><button id="saveSale" class="btn">إضافة إلى السجل</button><button id="cancelSale" class="btn secondary">إلغاء</button></div>
+</div><div id="historyList"></div>
 </section>
 
 <section id="profitView" class="view">
@@ -74,11 +80,11 @@ label{display:block;font-weight:700;margin:0 0 8px}input,select{width:100%;font-
 <div class="section-title">أسعار القطع</div>
 <label for="partName">اسم القطعة</label><input id="partName" placeholder="مثال: شاشة iPhone 11">
 <label for="partPrice" style="margin-top:12px">سعر الشراء (دج)</label><input id="partPrice" type="number" inputmode="numeric" placeholder="مثال: 8000">
-<button id="addPart" class="btn">إضافة القطعة</button>
-<div id="partsList" style="margin-top:14px"></div>
+<button id="addPart" class="btn">إضافة القطعة</button><div id="partsList" style="margin-top:14px"></div>
 </section>
-
 </div></div>
+</div>
+
 <script>
 document.addEventListener("DOMContentLoaded",()=>{
 const $=id=>document.getElementById(id);
@@ -86,109 +92,67 @@ const money=n=>Number(n).toLocaleString("fr-FR")+" دج";
 const profitFor=v=>v>=10000?6000:v>=4000?4500:v>=3000?3500:1500;
 const SUPABASE_URL="https://hvcvnafuormbvmiuxiia.supabase.co";
 const SUPABASE_KEY="sb_publishable_zVuvxLI-UmntY_UoHU8ypA_ehloxdyE";
-const SUPABASE_HEADERS={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"};
-let history=[];
-let parts=JSON.parse(localStorage.getItem("sadeem_parts")||"[]");
-let last={purchase:0,profit:0,sale:0};
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let history=[],parts=JSON.parse(localStorage.getItem("sadeem_parts")||"[]"),last={purchase:0,profit:0,sale:0};
 
 function save(){localStorage.setItem("sadeem_parts",JSON.stringify(parts));}
+function showLogin(msg=""){ $("loginScreen").style.display="flex";$("app").style.display="none";$("loginError").textContent=msg;$("loginError").style.display=msg?"block":"none"; }
+function showApp(){ $("loginScreen").style.display="none";$("app").style.display="block";loadHistory(); }
 async function loadHistory(){
  try{
-  const res=await fetch(SUPABASE_URL+"/rest/v1/sales?select=*&order=created_at.desc",{headers:SUPABASE_HEADERS});
-  if(!res.ok)throw new Error("تعذر تحميل السجل");
-  const rows=await res.json();
-  history=rows.map(x=>({id:x.id,purchase:Number(x.purchase_price),sale:Number(x.sale_price),profit:Number(x.profit),date:x.sale_date,time:String(x.sale_time).slice(0,5)}));
+  const {data,error}=await sb.from("sales").select("*").order("created_at",{ascending:false});
+  if(error)throw error;
+  history=(data||[]).map(x=>({id:x.id,purchase:Number(x.purchase_price),sale:Number(x.sale_price),profit:Number(x.profit),date:x.sale_date,time:String(x.sale_time).slice(0,5)}));
   renderHistory();
- }catch(e){
-  $("historyList").innerHTML='<div class="empty">تعذر الاتصال بقاعدة البيانات. تحقق من الإنترنت.</div>';
- }
+ }catch(e){$("historyList").innerHTML='<div class="empty">تعذر تحميل السجل. تحقق من الصلاحيات والإنترنت.</div>';}
 }
 async function addRemoteSale(p,s,date,time){
- const res=await fetch(SUPABASE_URL+"/rest/v1/sales",{method:"POST",headers:{...SUPABASE_HEADERS,Prefer:"return=representation"},body:JSON.stringify({purchase_price:p,sale_price:s,profit:s-p,sale_date:date,sale_time:time+":00"})});
- if(!res.ok)throw new Error("تعذر حفظ العملية");
+ const {error}=await sb.from("sales").insert({purchase_price:p,sale_price:s,profit:s-p,sale_date:date,sale_time:time+":00"});
+ if(error)throw error;
 }
 function renderHistory(){
- const list=$("historyList");
- $("allCount").textContent=history.length;
- $("allSales").textContent=money(history.reduce((s,x)=>s+x.sale,0));
- $("allProfit").textContent=money(history.reduce((s,x)=>s+x.profit,0));
+ const list=$("historyList");$("allCount").textContent=history.length;$("allSales").textContent=money(history.reduce((s,x)=>s+x.sale,0));$("allProfit").textContent=money(history.reduce((s,x)=>s+x.profit,0));
  if(!history.length){list.innerHTML='<div class="empty">لا توجد عمليات بيع محفوظة بعد.</div>';return}
- const groups={};
- history.forEach((x,i)=>{(groups[x.date]||(groups[x.date]=[])).push({...x,index:i})});
+ const groups={};history.forEach((x,i)=>(groups[x.date]||(groups[x.date]=[])).push({...x,index:i}));
  const dates=Object.keys(groups).sort((a,b)=>b.localeCompare(a));
- list.innerHTML=dates.map(date=>{
-   const dayItems=groups[date];
-   const dayProfit=dayItems.reduce((s,x)=>s+x.profit,0);
-   const daySales=dayItems.reduce((s,x)=>s+x.sale,0);
-   const title=date===new Date().toLocaleDateString("en-CA")?"اليوم":date;
-   return '<div style="margin-top:18px"><div class="section-title" style="display:flex;justify-content:space-between;align-items:center"><span>'+title+'</span><small style="font-size:12px;color:#718096">'+dayItems.length+' عملية • ربح '+money(dayProfit)+'</small></div>'+
-   dayItems.slice().reverse().map(x=>'<div class="item"><div class="item-top"><span>عملية بيع</span><span>'+money(x.sale)+'</span></div><small>شراء: '+money(x.purchase)+' • الفائدة: <span class="profit">'+money(x.profit)+'</span><br>'+x.time+'</small></div>').join('')+
-   '<div class="hint" style="text-align:right;margin-top:6px">إجمالي مبيعات اليوم: '+money(daySales)+'</div></div>';
- }).join("");
+ list.innerHTML=dates.map(date=>{const d=groups[date],dp=d.reduce((s,x)=>s+x.profit,0),ds=d.reduce((s,x)=>s+x.sale,0),title=date===new Date().toLocaleDateString("en-CA")?"اليوم":date;return '<div style="margin-top:18px"><div class="section-title" style="display:flex;justify-content:space-between;align-items:center"><span>'+title+'</span><small style="font-size:12px;color:#718096">'+d.length+' عملية • ربح '+money(dp)+'</small></div>'+d.slice().reverse().map(x=>'<div class="item"><div class="item-top"><span>عملية بيع</span><span>'+money(x.sale)+'</span></div><small>شراء: '+money(x.purchase)+' • الفائدة: <span class="profit">'+money(x.profit)+'</span><br>'+x.time+'</small></div>').join("")+'<div class="hint" style="text-align:right;margin-top:6px">إجمالي مبيعات اليوم: '+money(ds)+'</div></div>'}).join("");
 }
 function renderParts(){
- const list=$("partsList");
- if(!parts.length){list.innerHTML='<div class="empty">أضف أسعار القطع التي تستعملها كثيرًا.</div>';return}
+ const list=$("partsList");if(!parts.length){list.innerHTML='<div class="empty">أضف أسعار القطع التي تستعملها كثيرًا.</div>';return}
  list.innerHTML=parts.map((p,i)=>'<div class="item"><div class="item-top"><span>'+escapeHtml(p.name)+'</span><span>'+money(p.price)+'</span></div><div class="actions"><button class="btn secondary" data-use-part="'+i+'">استخدام في الحاسبة</button><button class="btn danger" data-delete-part="'+i+'">حذف</button></div></div>').join("");
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]));}
 function calculate(){
- const v=Number($("purchase").value);
- if(!Number.isFinite(v)||v<0||$("purchase").value===""){$("error").style.display="block";$("result").style.display="none";return}
- $("error").style.display="none";const p=profitFor(v),sale=v+p;
- last={purchase:v,profit:p,sale:sale};$("price").textContent=money(sale);$("profitShown").textContent="الربح: "+money(p);$("result").style.display="block";
- /* الحساب لا يضيف العملية إلى السجل؛ الإضافة تتم يدويًا من زر "إضافة عملية بيع". */
+ const v=Number($("purchase").value);if(!Number.isFinite(v)||v<0||$("purchase").value===""){$("error").style.display="block";$("result").style.display="none";return}
+ $("error").style.display="none";const p=profitFor(v),sale=v+p;last={purchase:v,profit:p,sale};$("price").textContent=money(sale);$("profitShown").textContent="الربح: "+money(p);$("result").style.display="block";
 }
-$("calc").addEventListener("click",calculate);
-$("purchase").addEventListener("keydown",e=>{if(e.key==="Enter")calculate()});
-
-$("addSaleOpen").addEventListener("click",()=>{
- $("saleForm").style.display=$("saleForm").style.display==="none"?"block":"none";
- if($("saleForm").style.display==="block")$("salePurchase").focus();
-});
-$("cancelSale").addEventListener("click",()=>{
- $("saleForm").style.display="none";$("salePurchase").value="";$("salePrice").value="";$("saleProfitPreview").textContent="";
-});
-function previewSaleProfit(){
- const p=Number($("salePurchase").value),s=Number($("salePrice").value);
- if(Number.isFinite(p)&&Number.isFinite(s)&&p>=0&&s>=p)$("saleProfitPreview").textContent="الفائدة: "+money(s-p);
- else $("saleProfitPreview").textContent="";
-}
-$("salePurchase").addEventListener("input",previewSaleProfit);
-$("salePrice").addEventListener("input",previewSaleProfit);
-$("saveSale").addEventListener("click",()=>{
- const p=Number($("salePurchase").value),s=Number($("salePrice").value);
- if(!Number.isFinite(p)||!Number.isFinite(s)||p<0||s<0||s<p){alert("تأكد من أن الأسعار صحيحة وأن سعر البيع أكبر أو يساوي سعر الشراء.");return}
- const now=new Date(),date=now.toISOString().slice(0,10),time=now.toLocaleTimeString("ar-DZ",{hour:"2-digit",minute:"2-digit"});
- const btn=$("saveSale");btn.disabled=true;btn.textContent="جاري الحفظ...";
- try{
-  await addRemoteSale(p,s,date,time);
-  await loadHistory();
-  $("saleForm").style.display="none";$("salePurchase").value="";$("salePrice").value="";$("saleProfitPreview").textContent="";
- }catch(e){alert("لم يتم حفظ العملية. تحقق من الإنترنت.");}
- finally{btn.disabled=false;btn.textContent="إضافة إلى السجل";}
+$("calc").addEventListener("click",calculate);$("purchase").addEventListener("keydown",e=>{if(e.key==="Enter")calculate()});
+$("addSaleOpen").addEventListener("click",()=>{$("saleForm").style.display=$("saleForm").style.display==="none"?"block":"none";if($("saleForm").style.display==="block")$("salePurchase").focus()});
+$("cancelSale").addEventListener("click",()=>{$("saleForm").style.display="none";$("salePurchase").value="";$("salePrice").value="";$("saleProfitPreview").textContent=""});
+function previewSaleProfit(){const p=Number($("salePurchase").value),s=Number($("salePrice").value);$("saleProfitPreview").textContent=(Number.isFinite(p)&&Number.isFinite(s)&&p>=0&&s>=p)?"الفائدة: "+money(s-p):""}
+$("salePurchase").addEventListener("input",previewSaleProfit);$("salePrice").addEventListener("input",previewSaleProfit);
+$("saveSale").addEventListener("click",async()=>{
+ const p=Number($("salePurchase").value),s=Number($("salePrice").value);if(!Number.isFinite(p)||!Number.isFinite(s)||p<0||s<0||s<p){alert("تأكد من أن الأسعار صحيحة وأن سعر البيع أكبر أو يساوي سعر الشراء.");return}
+ const now=new Date(),date=now.toISOString().slice(0,10),time=now.toLocaleTimeString("ar-DZ",{hour:"2-digit",minute:"2-digit"}),btn=$("saveSale");btn.disabled=true;btn.textContent="جاري الحفظ...";
+ try{await addRemoteSale(p,s,date,time);await loadHistory();$("saleForm").style.display="none";$("salePurchase").value="";$("salePrice").value="";$("saleProfitPreview").textContent=""}catch(e){alert("لم يتم حفظ العملية. تحقق من الصلاحيات والإنترنت.")}finally{btn.disabled=false;btn.textContent="إضافة إلى السجل"}
 });
 document.querySelectorAll("[data-quick]").forEach(b=>b.addEventListener("click",()=>{$("purchase").value=b.dataset.quick;calculate()}));
-$("share").addEventListener("click",async()=>{
- if(!last.sale)return;
- const text="السلام عليكم، سعر الإصلاح هو "+money(last.sale);
- try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);alert("تم نسخ السعر لمشاركته مع الزبون");}}catch(e){}
+$("share").addEventListener("click",async()=>{if(!last.sale)return;const text="السلام عليكم، سعر الإصلاح هو "+money(last.sale);try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);alert("تم نسخ السعر لمشاركته مع الزبون")}}catch(e){}});
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$(b.dataset.view).classList.add("active");renderHistory();renderParts()}));
+$("addPart").addEventListener("click",()=>{const name=$("partName").value.trim(),price=Number($("partPrice").value);if(!name||!Number.isFinite(price)||price<0)return;parts.push({name,price});$("partName").value="";$("partPrice").value="";save();renderParts()});
+document.addEventListener("click",e=>{const up=e.target.closest("[data-use-part]");if(up){$("purchase").value=parts[Number(up.dataset.usePart)].price;document.querySelector('[data-view="calcView"]').click()}const dp=e.target.closest("[data-delete-part]");if(dp){parts.splice(Number(dp.dataset.deletePart),1);save();renderParts()}});
+$("loginBtn").addEventListener("click",async()=>{
+ const email=$("loginEmail").value.trim(),password=$("loginPassword").value;if(!email||!password){showLogin("أدخل البريد الإلكتروني وكلمة المرور.");return}
+ const btn=$("loginBtn");btn.disabled=true;btn.textContent="جاري الدخول...";
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ btn.disabled=false;btn.textContent="دخول";
+ if(error)showLogin("البريد الإلكتروني أو كلمة المرور غير صحيحة.");else showApp();
 });
-document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{
- document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");
- document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));$(b.dataset.view).classList.add("active");renderHistory();renderParts();
-}));
-$("addPart").addEventListener("click",()=>{
- const name=$("partName").value.trim(),price=Number($("partPrice").value);
- if(!name||!Number.isFinite(price)||price<0)return;
- parts.push({name,price});$("partName").value="";$("partPrice").value="";save();renderParts();
-});
-document.addEventListener("click",e=>{
- const rep=e.target.closest("[data-repeat]");if(rep){const x=history[Number(rep.dataset.repeat)];$("purchase").value=x.purchase;document.querySelector('[data-view="calcView"]').click();calculate();}
-  const up=e.target.closest("[data-use-part]");if(up){$("purchase").value=parts[Number(up.dataset.usePart)].price;document.querySelector('[data-view="calcView"]').click();}
- const dp=e.target.closest("[data-delete-part]");if(dp){parts.splice(Number(dp.dataset.deletePart),1);save();renderParts();}
-});
-renderHistory();renderParts();loadHistory();
+["loginEmail","loginPassword"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()}));
+$("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();showLogin()});
+sb.auth.onAuthStateChange((event,session)=>{if(session)showApp();else showLogin()});
+renderParts();
 });
 </script>
-</body></html>
+</body>
+</html>
