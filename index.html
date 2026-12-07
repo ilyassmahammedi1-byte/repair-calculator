@@ -49,6 +49,17 @@ label{display:block;font-weight:700;margin:0 0 8px}input,select{width:100%;font-
 <section id="historyView" class="view">
 <div class="section-title">سجل الإصلاحات</div>
 <button id="addSaleOpen" class="btn">+ إضافة عملية بيع</button>
+<div id="saleForm" style="display:none;margin-top:12px;padding:14px;background:#f7faff;border:1px solid #e1ebf7;border-radius:16px">
+<label for="salePurchase">سعر الشراء (دج)</label>
+<input id="salePurchase" type="number" inputmode="numeric" min="0" placeholder="مثال: 8000">
+<label for="salePrice" style="margin-top:12px">سعر البيع (دج)</label>
+<input id="salePrice" type="number" inputmode="numeric" min="0" placeholder="مثال: 12500">
+<div id="saleProfitPreview" class="hint"></div>
+<div class="row">
+<button id="saveSale" class="btn">إضافة إلى السجل</button>
+<button id="cancelSale" class="btn secondary">إلغاء</button>
+</div>
+</div>
 <div id="historyList"></div>
 <button id="clearHistory" class="btn danger">مسح السجل</button>
 </section>
@@ -105,15 +116,26 @@ $("calc").addEventListener("click",calculate);
 $("purchase").addEventListener("keydown",e=>{if(e.key==="Enter")calculate()});
 
 $("addSaleOpen").addEventListener("click",()=>{
- const purchase=prompt("أدخل سعر الشراء (دج):");
- if(purchase===null)return;
- const sale=prompt("أدخل سعر البيع (دج):");
- if(sale===null)return;
- const p=Number(purchase),s=Number(sale);
+ $("saleForm").style.display=$("saleForm").style.display==="none"?"block":"none";
+ if($("saleForm").style.display==="block")$("salePurchase").focus();
+});
+$("cancelSale").addEventListener("click",()=>{
+ $("saleForm").style.display="none";$("salePurchase").value="";$("salePrice").value="";$("saleProfitPreview").textContent="";
+});
+function previewSaleProfit(){
+ const p=Number($("salePurchase").value),s=Number($("salePrice").value);
+ if(Number.isFinite(p)&&Number.isFinite(s)&&p>=0&&s>=p)$("saleProfitPreview").textContent="الفائدة: "+money(s-p);
+ else $("saleProfitPreview").textContent="";
+}
+$("salePurchase").addEventListener("input",previewSaleProfit);
+$("salePrice").addEventListener("input",previewSaleProfit);
+$("saveSale").addEventListener("click",()=>{
+ const p=Number($("salePurchase").value),s=Number($("salePrice").value);
  if(!Number.isFinite(p)||!Number.isFinite(s)||p<0||s<0||s<p){alert("تأكد من أن الأسعار صحيحة وأن سعر البيع أكبر أو يساوي سعر الشراء.");return}
  const now=new Date(),date=now.toLocaleDateString("en-CA"),time=now.toLocaleTimeString("ar-DZ",{hour:"2-digit",minute:"2-digit"});
  history.push({purchase:p,profit:s-p,sale:s,date,time,name:"بيع"});
- save();renderHistory();alert("تمت إضافة عملية البيع إلى السجل.");});
+ save();renderHistory();$("saleForm").style.display="none";$("salePurchase").value="";$("salePrice").value="";$("saleProfitPreview").textContent="";
+});
 document.querySelectorAll("[data-quick]").forEach(b=>b.addEventListener("click",()=>{$("purchase").value=b.dataset.quick;calculate()}));
 $("share").addEventListener("click",async()=>{
  if(!last.sale)return;
