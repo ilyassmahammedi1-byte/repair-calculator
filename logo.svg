@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+<circle cx="250" cy="250" r="235" fill="none" stroke="#111827" stroke-width="5"/>
+<g fill="none" stroke="#111827" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+<rect x="175" y="70" width="150" height="235" rx="25"/>
+<path d="M225 92h50"/>
+<path d="M235 278h30"/>
+</g>
+<path d="M205 215c18-7 31-17 42-33l25-38c8-13 25-17 38-9l13 8-25 25 13 14 25-25 8 13c8 13 4 30-9 38l-38 25c-16 11-26 24-33 42l-18-11-20-18z" fill="#111827"/>
+<ellipse cx="250" cy="195" rx="190" ry="65" transform="rotate(-20 250 195)" fill="none" stroke="#111827" stroke-width="13"/>
+<text x="250" y="395" text-anchor="middle" font-family="Georgia,serif" font-size="82" font-weight="700" fill="#111827">Sadeem</text>
+</svg>
