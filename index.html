@@ -29,10 +29,10 @@ label{display:block;font-weight:700;margin:0 0 8px}input,select{width:100%;font-
     <img class="logo" src="logo.svg" alt="Sadeem">
     <h1 class="login-title">تسجيل الدخول</h1>
     <p class="login-sub">Sadeem Réparation</p>
-    <label for="loginEmail">البريد الإلكتروني</label>
-    <input id="loginEmail" type="email" autocomplete="username" placeholder="البريد الإلكتروني">
-    <label for="loginPassword" style="margin-top:12px">كلمة المرور</label>
-    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور">
+    <label for="loginUsername">اسم المستخدم</label>
+    <input id="loginUsername" type="text" autocomplete="username" placeholder="اسم المستخدم">
+    <label for="loginCode" style="margin-top:12px">الكود</label>
+    <input id="loginCode" type="password" inputmode="numeric" autocomplete="current-password" placeholder="الكود">
     <button id="loginBtn" class="btn">دخول</button>
     <div id="loginError" class="login-error"></div>
   </div>
@@ -142,13 +142,14 @@ document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",(
 $("addPart").addEventListener("click",()=>{const name=$("partName").value.trim(),price=Number($("partPrice").value);if(!name||!Number.isFinite(price)||price<0)return;parts.push({name,price});$("partName").value="";$("partPrice").value="";save();renderParts()});
 document.addEventListener("click",e=>{const up=e.target.closest("[data-use-part]");if(up){$("purchase").value=parts[Number(up.dataset.usePart)].price;document.querySelector('[data-view="calcView"]').click()}const dp=e.target.closest("[data-delete-part]");if(dp){parts.splice(Number(dp.dataset.deletePart),1);save();renderParts()}});
 $("loginBtn").addEventListener("click",async()=>{
- const email=$("loginEmail").value.trim(),password=$("loginPassword").value;if(!email||!password){showLogin("أدخل البريد الإلكتروني وكلمة المرور.");return}
+ const username=$("loginUsername").value.trim(),code=$("loginCode").value;if(!username||!code){showLogin("أدخل اسم المستخدم والكود.");return}
  const btn=$("loginBtn");btn.disabled=true;btn.textContent="جاري الدخول...";
- const {error}=await sb.auth.signInWithPassword({email,password});
+ const email=username.toLowerCase()+"@sadeem.local";
+ const {error}=await sb.auth.signInWithPassword({email,password:code});
  btn.disabled=false;btn.textContent="دخول";
  if(error)showLogin("البريد الإلكتروني أو كلمة المرور غير صحيحة.");else showApp();
 });
-["loginEmail","loginPassword"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()}));
+["loginUsername","loginCode"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()}));
 $("logoutBtn").addEventListener("click",async()=>{await sb.auth.signOut();showLogin()});
 sb.auth.onAuthStateChange((event,session)=>{if(session)showApp();else showLogin()});
 renderParts();
