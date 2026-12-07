@@ -48,16 +48,16 @@ label{display:block;font-weight:700;margin:0 0 8px}input,select{width:100%;font-
 
 <section id="historyView" class="view">
 <div class="section-title">سجل الإصلاحات</div>
-<div class="stats"><div class="stat">عمليات اليوم<b id="todayCount">0</b></div><div class="stat">ربح اليوم<b id="todayProfit">0 دج</b></div></div>
+<button id="addSaleOpen" class="btn">+ إضافة عملية بيع</button>
 <div id="historyList"></div>
 <button id="clearHistory" class="btn danger">مسح السجل</button>
 </section>
 
 <section id="profitView" class="view">
-<div class="section-title">حساب الأرباح اليومية</div>
+<div class="section-title">الأرباح المسجلة</div>
 <div class="stats"><div class="stat">عدد العمليات<b id="allCount">0</b></div><div class="stat">إجمالي المبيعات<b id="allSales">0 دج</b></div></div>
 <div class="result" style="display:block;margin-top:0"><small>إجمالي الربح المسجل</small><div id="allProfit" class="price">0 دج</div></div>
-<p class="hint">الأرباح محسوبة من العمليات التي تحفظها في السجل.</p>
+<p class="hint">تُحسب الأرباح فقط من عمليات البيع التي تضيفها يدويًا إلى السجل.</p>
 </section>
 
 <section id="partsView" class="view">
@@ -81,9 +81,6 @@ let last={purchase:0,profit:0,sale:0};
 function save(){localStorage.setItem("sadeem_history",JSON.stringify(history));localStorage.setItem("sadeem_parts",JSON.stringify(parts));}
 function renderHistory(){
  const list=$("historyList"), today=new Date().toLocaleDateString("en-CA");
- const todayItems=history.filter(x=>x.date===today);
- $("todayCount").textContent=todayItems.length;
- $("todayProfit").textContent=money(todayItems.reduce((s,x)=>s+x.profit,0));
  $("allCount").textContent=history.length;
  $("allSales").textContent=money(history.reduce((s,x)=>s+x.sale,0));
  $("allProfit").textContent=money(history.reduce((s,x)=>s+x.profit,0));
@@ -102,11 +99,21 @@ function calculate(){
  $("error").style.display="none";const p=profitFor(v),sale=v+p;
  last={purchase:v,profit:p,sale:sale};$("price").textContent=money(sale);$("profitShown").textContent="الربح: "+money(p);$("result").style.display="block";
  const now=new Date(),date=now.toLocaleDateString("en-CA"),time=now.toLocaleTimeString("ar-DZ",{hour:"2-digit",minute:"2-digit"});
- history.push({purchase:v,profit:p,sale:sale,date,time,name:"إصلاح"});
- save();renderHistory();
+ /* الحساب لا يضيف العملية إلى السجل؛ الإضافة تتم يدويًا من زر "إضافة عملية بيع". */
 }
 $("calc").addEventListener("click",calculate);
 $("purchase").addEventListener("keydown",e=>{if(e.key==="Enter")calculate()});
+
+$("addSaleOpen").addEventListener("click",()=>{
+ const purchase=prompt("أدخل سعر الشراء (دج):");
+ if(purchase===null)return;
+ const sale=prompt("أدخل سعر البيع (دج):");
+ if(sale===null)return;
+ const p=Number(purchase),s=Number(sale);
+ if(!Number.isFinite(p)||!Number.isFinite(s)||p<0||s<0||s<p){alert("تأكد من أن الأسعار صحيحة وأن سعر البيع أكبر أو يساوي سعر الشراء.");return}
+ const now=new Date(),date=now.toLocaleDateString("en-CA"),time=now.toLocaleTimeString("ar-DZ",{hour:"2-digit",minute:"2-digit"});
+ history.push({purchase:p,profit:s-p,sale:s,date,time,name:"بيع"});
+ save();renderHistory();alert("تمت إضافة عملية البيع إلى السجل.");});
 document.querySelectorAll("[data-quick]").forEach(b=>b.addEventListener("click",()=>{$("purchase").value=b.dataset.quick;calculate()}));
 $("share").addEventListener("click",async()=>{
  if(!last.sale)return;
